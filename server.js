@@ -8,6 +8,7 @@ const crypto = require("crypto");
 const Stripe = require("stripe");
 
 const app = express();
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 4000;
 const ROOT = __dirname;
 const DATA = path.join(ROOT, "data");
