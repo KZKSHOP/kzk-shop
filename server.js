@@ -150,7 +150,7 @@ app.post("/api/checkout", async (req, res) => {
 app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), (req, res) => {
   if (!stripe || !process.env.STRIPE_WEBHOOK_SECRET) return res.status(503).send("Webhook non configuré");
   let event;
-  try { event = stripe.webhooks.constructEvent(req.body, req.headers["stripe-signature"], process.env.STRIPE_WEBHOOK_SECRET); }
+  try { event = stripe.webhooks.constructEvent(req.rawBody, req.headers["stripe-signature"], process.env.STRIPE_WEBHOOK_SECRET); }
   catch (err) { return res.status(400).send(`Webhook Error: ${err.message}`); }
   if (event.type === "checkout.session.completed") {
     const sessionObj = event.data.object;
