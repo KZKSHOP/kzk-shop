@@ -10,14 +10,14 @@
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar glass">
     <a class="brand" href="/"><span class="brand-mark">W</span><span><span data-name>Werryx Mods</span></span></a>
-    <nav><a class="active" href="/">Boutique</a><a href="#products">Catalogue</a></nav>
-    <div class="top-actions"><button class="btn btn-ghost" id="cart-open">Panier <span id="cart-count" class="count">0</span></button><a class="admin-link" href="/admin.html">Admin ↗</a></div>
+    <nav><a class="active" href="/">Boutique</a><a href="/">Catalogue</a></nav>
+    <div class="top-actions"><div id="social-links" class="social-links"></div><button class="btn btn-ghost" id="cart-open">Panier <span id="cart-count" class="count">0</span></button><a class="admin-link" href="/admin.html">Admin ↗</a></div>
   </header>
   <main>
     <section class="hero"><div class="eyebrow">WERRYX / STORE</div><h1 data-heading>Catalogue</h1><p data-subtitle></p></section>
-    <section class="category-section"><h2>Catégories</h2><div id="category-cards" class="category-cards"></div></section><section id="products" class="products-section">
-      <div class="section-head"><div><div class="eyebrow">CATALOGUE</div><h2>Nos produits</h2></div><span class="subtle" id="product-total">Chargement…</span></div>
-      <div class="filters"><input id="search" placeholder="Rechercher un produit"><select id="category-filter"><option value="">Toutes les catégories</option></select></div><div id="products-grid" class="products-grid"><div class="empty glass">Chargement des produits…</div></div>
+    <section class="category-section"><h2>Catégories</h2><div id="category-cards" class="category-cards"></div></section><section id="products" class="products-section hidden"><button id="back-categories" class="btn btn-ghost">← Toutes les catégories</button>
+      <div class="section-head"><div><div class="eyebrow">CATALOGUE</div><h2 id="category-title">Produits</h2></div><span class="subtle" id="product-total">Chargement…</span></div>
+      <div id="products-grid" class="products-grid"><div class="empty glass">Chargement des produits…</div></div>
     </section>
   </main>
   <footer><span class="brand small"><span class="brand-mark">W</span> Werryx Mods</span><span><span data-footer>Werryx Mods</span></span></footer>
