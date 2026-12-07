@@ -3,31 +3,25 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#111923">
-  <title>KZK SHOP — Boutique</title>
+  <title>Werryx Mods — Boutique</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar glass">
-    <a class="brand" href="/"><span class="brand-mark">K</span><span>KZK<span class="muted"> SHOP</span></span></a>
+    <a class="brand" href="/"><span class="brand-mark">W</span><span><span data-name>Werryx Mods</span></span></a>
     <nav><a class="active" href="/">Boutique</a><a href="#products">Catalogue</a></nav>
     <div class="top-actions"><button class="btn btn-ghost" id="cart-open">Panier <span id="cart-count" class="count">0</span></button><a class="admin-link" href="/admin.html">Admin ↗</a></div>
   </header>
   <main>
-    <section class="hero">
-      <div class="eyebrow"><span class="live-dot"></span> LA BOUTIQUE KZK</div>
-      <h1>Le numérique,<br><span class="gradient-text">en toute simplicité.</span></h1>
-      <p>Retrouve tes produits numériques dans une boutique claire, rapide et sécurisée.</p>
-      <a class="btn btn-primary" href="#products">Découvrir la boutique <span>→</span></a>
-      <div class="hero-note"><span>✦</span> Livraison numérique après confirmation du paiement</div>
-    </section>
+    <section class="hero"><div class="eyebrow">WERRYX / STORE</div><h1 data-heading>Catalogue</h1><p data-subtitle></p></section>
     <section id="products" class="products-section">
-      <div class="section-head"><div><div class="eyebrow">SÉLECTION KZK</div><h2>Nos produits</h2></div><span class="subtle" id="product-total">Chargement…</span></div>
-      <div id="products-grid" class="products-grid"><div class="empty glass">Chargement des produits…</div></div>
+      <div class="section-head"><div><div class="eyebrow">CATALOGUE</div><h2>Nos produits</h2></div><span class="subtle" id="product-total">Chargement…</span></div>
+      <div class="filters"><input id="search" placeholder="Rechercher un produit"><select id="category-filter"><option value="">Toutes les catégories</option></select></div><div id="products-grid" class="products-grid"><div class="empty glass">Chargement des produits…</div></div>
     </section>
   </main>
-  <footer><span class="brand small"><span class="brand-mark">K</span> KZK SHOP</span><span>© 2026 KZK SHOP · Boutique numérique</span></footer>
+  <footer><span class="brand small"><span class="brand-mark">W</span> Werryx Mods</span><span><span data-footer>Werryx Mods</span></span></footer>
   <div id="cart-modal" class="modal hidden"><div class="modal-backdrop" data-close></div><div class="modal-card glass"><div class="modal-head"><div><div class="eyebrow">VOTRE SÉLECTION</div><h2>Mon panier</h2></div><button class="icon-btn" data-close>✕</button></div><div id="cart-lines"></div><div class="cart-bottom"><div class="total-row"><span>Total</span><strong id="cart-total">0,00 €</strong></div><button id="checkout" class="btn btn-primary full">Continuer vers le paiement <span>→</span></button><p class="tiny">Paiement par Stripe lorsque le compte marchand est configuré.</p></div></div></div>
   <div id="toast" class="toast"></div>
   <script src="/app.js"></script>
-</body></html>
+<script src="/settings.js"></script></body></html>

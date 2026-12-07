@@ -64,8 +64,12 @@ function admin(req, res, next) {
   return res.status(401).json({ error: "Connexion administrateur requise." });
 }
 
+const settingsFile = path.join(DATA, "settings.json");
+const defaults = {name:"Werryx Mods", heading:"Catalogue", subtitle:"", footer:"Werryx Mods", accent:"#8b5cf6", categories:["Mods", "Utilitaires"]};
+app.get("/api/settings", (_req,res)=>res.json({...defaults,...readJson(settingsFile,{})}));
+app.put("/api/admin/settings", admin, (req,res)=>{const v={}; for(const k of ["name","heading","subtitle","footer"]) v[k]=String(req.body[k]??defaults[k]).slice(0,300); v.accent=/^#[0-9a-f]{6}$/i.test(req.body.accent)?req.body.accent:defaults.accent; v.categories=Array.isArray(req.body.categories)?req.body.categories.map(x=>String(x).trim().slice(0,80)).filter(Boolean).slice(0,50):defaults.categories; writeJson(settingsFile,v);res.json(v)});
 app.get("/api/products", (_req, res) => {
-  res.json(readJson(productsFile, []).filter(p => p.active).map(({ id, title, description, price, image }) => ({ id, title, description, price, image })));
+  res.json(readJson(productsFile, []).filter(p => p.active).map(({ id, title, description, price, image, category }) => ({ id, title, description, price, image, category })));
 });
 app.post("/api/admin/login", (req, res) => {
   const expected = process.env.ADMIN_PASSWORD || "ChangeMoi123!";
@@ -85,7 +89,7 @@ app.post("/api/admin/products", admin, upload.single("image"), (req, res) => {
     id: crypto.randomUUID(), title, description: String(req.body.description || "").trim(),
     price: Math.round(price * 100) / 100,
     image: req.file ? "/uploads/" + req.file.filename : "",
-    active: req.body.active !== "false"
+    category: String(req.body.category || "").slice(0,80), active: req.body.active !== "false"
   };
   products.unshift(product); writeJson(productsFile, products); res.json(product);
 });
@@ -96,6 +100,7 @@ app.put("/api/admin/products/:id", admin, upload.single("image"), (req, res) => 
   const price = Number(req.body.price);
   if (!String(req.body.title || "").trim() || !Number.isFinite(price) || price < 0) return res.status(400).json({ error: "Titre et prix valides obligatoires." });
   p.title = String(req.body.title).trim();
+  p.category = String(req.body.category || "").slice(0,80);
   p.description = String(req.body.description || "").trim();
   p.price = Math.round(price * 100) / 100;
   p.active = req.body.active !== "false";
