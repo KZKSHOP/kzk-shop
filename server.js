@@ -71,7 +71,7 @@ app.post("/api/admin/settings/image",admin,upload.single("image"),(req,res)=>{if
 app.get("/api/settings", (_req,res)=>res.json({...defaults,...readJson(settingsFile,{})}));
 app.put("/api/admin/settings", admin, (req,res)=>{const v={}; for(const k of ["name","heading","subtitle","footer"]) v[k]=String(req.body[k]??defaults[k]).slice(0,300); v.accent=/^#[0-9a-f]{6}$/i.test(req.body.accent)?req.body.accent:defaults.accent; v.categories=Array.isArray(req.body.categories)?req.body.categories.map(x=>String(x).trim().slice(0,80)).filter(Boolean).slice(0,50):defaults.categories; v.background=/^#[0-9a-f]{6}$/i.test(req.body.background)?req.body.background:defaults.background; v.backgroundImage=safeImage(req.body.backgroundImage); v.backgroundOpacity=Math.max(0,Math.min(70,Number(req.body.backgroundOpacity)||0)); v.categoryImages=Object.fromEntries(v.categories.map(c=>[c,safeImage(req.body.categoryImages?.[c])])); writeJson(settingsFile,v);res.json(v)});
 app.get("/api/products", (_req, res) => {
-  res.json(readJson(productsFile, []).filter(p => p.active).map(({ id, title, description, price, image, category }) => ({ id, title, description, price, image, category })));
+  res.json(readJson(productsFile, []).filter(p => p.active).map(({ id, title, description, price, image, category, offers }) => ({ id, title, description, price, image, category, offers })));
 });
 app.post("/api/admin/login", (req, res) => {
   const expected = process.env.ADMIN_PASSWORD || "ChangeMoi123!";
@@ -82,14 +82,17 @@ app.post("/api/admin/login", (req, res) => {
 app.post("/api/admin/logout", admin, (req, res) => { req.session.destroy(() => res.json({ ok: true })); });
 app.get("/api/admin/me", (req, res) => res.json({ authenticated: !!(req.session && req.session.admin) }));
 app.get("/api/admin/products", admin, (_req, res) => res.json(readJson(productsFile, [])));
+function parseOffers(body){try{const a=JSON.parse(body.offers);const allowed=['1 Day','1 Week','1 Month','6 Months','Lifetime','Prix unique'];if(!Array.isArray(a)||!a.length||a.length>6||new Set(a.map(x=>x.duration)).size!==a.length||a.some(x=>!allowed.includes(x.duration)||typeof x.price!=='number'||!Number.isFinite(x.price)||x.price<0||x.price>99999))return null;return a.map(x=>({duration:x.duration,price:Math.round(x.price*100)/100}));}catch{return null}}
 app.post("/api/admin/products", admin, upload.single("image"), (req, res) => {
   const products = readJson(productsFile, []);
   const title = String(req.body.title || "").trim();
-  const price = Number(req.body.price);
+  const offers = parseOffers(req.body);
+  if (!offers) return res.status(400).json({error:"Tarifs invalides."});
+  const price = Math.min(...offers.map(o=>o.price));
   if (!title || !Number.isFinite(price) || price < 0) return res.status(400).json({ error: "Titre et prix valides obligatoires." });
   const product = {
     id: crypto.randomUUID(), title, description: String(req.body.description || "").trim(),
-    price: Math.round(price * 100) / 100,
+    price: Math.round(price * 100) / 100, offers,
     image: req.file ? "/uploads/" + req.file.filename : "",
     category: String(req.body.category || "").slice(0,80), active: req.body.active !== "false"
   };
@@ -99,12 +102,14 @@ app.put("/api/admin/products/:id", admin, upload.single("image"), (req, res) => 
   const products = readJson(productsFile, []);
   const p = products.find(x => x.id === req.params.id);
   if (!p) return res.status(404).json({ error: "Produit introuvable." });
-  const price = Number(req.body.price);
+  const offers = parseOffers(req.body);
+  if (!offers) return res.status(400).json({error:"Tarifs invalides."});
+  const price = Math.min(...offers.map(o=>o.price));
   if (!String(req.body.title || "").trim() || !Number.isFinite(price) || price < 0) return res.status(400).json({ error: "Titre et prix valides obligatoires." });
   p.title = String(req.body.title).trim();
   p.category = String(req.body.category || "").slice(0,80);
   p.description = String(req.body.description || "").trim();
-  p.price = Math.round(price * 100) / 100;
+  p.price = Math.round(price * 100) / 100; p.offers = offers;
   p.active = req.body.active !== "false";
   if (req.file) p.image = "/uploads/" + req.file.filename;
   writeJson(productsFile, products); res.json(p);
@@ -134,6 +139,7 @@ app.get("/api/admin/orders", admin, (_req, res) => res.json(readJson(ordersFile,
 
 // Paiement Stripe hébergé. En production, la commande et la clé sont confirmées uniquement par webhook.
 app.post("/api/checkout", async (req, res) => {
+  return res.status(403).json({error:"Boutique de démonstration : paiement désactivé."});
   if (!stripe) return res.status(503).json({ error: "Paiement Stripe non configuré. Ajoute STRIPE_SECRET_KEY dans .env." });
   try {
     const cart = Array.isArray(req.body.items) ? req.body.items : [];
