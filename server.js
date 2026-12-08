@@ -191,4 +191,5 @@ app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), (req,
   res.json({ received: true });
 });
 
+require("./backup")(app,admin,express,DATA,UPLOADS,defaults);
 app.listen(PORT, () => console.log(`KZK SHOP est lancé : http://localhost:${PORT}`));
