@@ -18,5 +18,5 @@ function restore(b){
 }
 const base=path.join(__dirname,'configuration-base.json');if(fs.existsSync(base)&&!fs.existsSync(path.join(DATA,'.base-loaded'))){restore(read(base,null));fs.writeFileSync(path.join(DATA,'.base-loaded'),'1')}
 app.get('/api/admin/backup',admin,(_req,res)=>{try{const s={...defaults,...read(settings,{})},ps=read(products,[]),images={};for(const url of new Set([s.backgroundImage,...Object.values(s.categoryImages||{}),...ps.map(p=>p.image)])){const m=local.exec(url);if(m)images[m[1]]=fs.readFileSync(path.join(UPLOADS,m[1])).toString('base64')}res.attachment('configuration-base.json').json({version:1,settings:s,products:ps,images})}catch(e){res.status(400).json({error:'Export impossible : '+e.message})}});
-app.post('/api/admin/backup',admin,express.json({limit:'50mb',type:'application/vnd.werryx.backup+json'}),(req,res)=>{try{restore(req.body);res.json({ok:true})}catch(e){res.status(400).json({error:e.message})}});
+app.post('/api/admin/backup',admin,express.json({limit:'50mb',type:'application/vnd.kzk.backup+json'}),(req,res)=>{try{restore(req.body);res.json({ok:true})}catch(e){res.status(400).json({error:e.message})}});
 };

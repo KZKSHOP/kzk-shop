@@ -65,7 +65,7 @@ function admin(req, res, next) {
 }
 
 const settingsFile = path.join(DATA, "settings.json");
-const defaults = {name:"Werryx Mods", heading:"Catalogue", subtitle:"", footer:"Werryx Mods", accent:"#8b5cf6", background:"#09070f", backgroundImage:"", backgroundOpacity:25, discord:"",tiktok:"",youtube:"",instagram:"",twitter:"", categoryImages:{}, categories:["Mods", "Utilitaires"]};
+const defaults = {name:"KZK", heading:"Catalogue", subtitle:"", footer:"KZK", accent:"#168aff", background:"#03101d", backgroundImage:"", backgroundOpacity:25, discord:"",tiktok:"",youtube:"",instagram:"",twitter:"", categoryImages:{}, categories:["Mods", "Utilitaires"]};
 function safeImage(value){const s=String(value||"").slice(0,2048);return /^(https:\/\/[^\s]+|\/uploads\/[a-f0-9]+\.(png|jpe?g|webp|gif))$/i.test(s)?s:"";}
 app.post("/api/admin/settings/image",admin,upload.single("image"),(req,res)=>{if(!req.file)return res.status(400).json({error:"Image invalide"});res.json({url:"/uploads/"+req.file.filename});});
 app.get("/api/settings", (_req,res)=>res.json({...defaults,...readJson(settingsFile,{})}));
